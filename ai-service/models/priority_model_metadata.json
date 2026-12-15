@@ -1,0 +1,311 @@
+{
+  "model_version": "1.0.0-synthetic",
+  "selected_model": "Gradient Boosting",
+  "selected_hyperparameters": "n_estimators=120, lr=0.1, max_depth=3",
+  "data_type": "synthetic",
+  "data_source_label": "SYNTHETIC_DATA",
+  "random_seed": 42,
+  "trained_at": "2026-12-15T06:53:08.916715+00:00",
+  "split_sizes": {
+    "total": 2000,
+    "train": 1400,
+    "validation": 300,
+    "test": 300
+  },
+  "feature_list": [
+    "days_until_deadline",
+    "business_impact",
+    "dependency_count",
+    "complexity",
+    "estimated_hours",
+    "employee_current_load_pct",
+    "employee_past_ontime_rate"
+  ],
+  "class_labels": [
+    "critical",
+    "high",
+    "medium",
+    "low"
+  ],
+  "class_distribution_total": {
+    "critical": 269,
+    "high": 406,
+    "medium": 638,
+    "low": 687
+  },
+  "model_comparison": [
+    {
+      "model": "Rule-Based Baseline",
+      "params": "0.35u + 0.25i + 0.20d + 0.10ce + 0.10cr",
+      "val": {
+        "precision": 0.7849,
+        "recall": 0.6858,
+        "macro_f1": 0.6905,
+        "critical_recall": 0.35,
+        "accuracy": 0.7333
+      },
+      "test": {
+        "precision": 0.7908,
+        "recall": 0.7234,
+        "macro_f1": 0.7333,
+        "critical_recall": 0.561,
+        "accuracy": 0.74
+      }
+    },
+    {
+      "model": "Logistic Regression",
+      "params": "C=0.5, class_weight=None",
+      "val": {
+        "precision": 0.7687,
+        "recall": 0.7782,
+        "macro_f1": 0.7727,
+        "critical_recall": 0.825,
+        "accuracy": 0.7867
+      },
+      "test": {
+        "precision": 0.7984,
+        "recall": 0.7833,
+        "macro_f1": 0.788,
+        "critical_recall": 0.9024,
+        "accuracy": 0.7867
+      }
+    },
+    {
+      "model": "Decision Tree",
+      "params": "max_depth=5, min_samples_leaf=10",
+      "val": {
+        "precision": 0.8282,
+        "recall": 0.8241,
+        "macro_f1": 0.8208,
+        "critical_recall": 0.95,
+        "accuracy": 0.8233
+      },
+      "test": {
+        "precision": 0.845,
+        "recall": 0.8039,
+        "macro_f1": 0.8137,
+        "critical_recall": 0.9024,
+        "accuracy": 0.8133
+      }
+    },
+    {
+      "model": "Random Forest",
+      "params": "n_estimators=250, max_depth=8, min_samples_leaf=2",
+      "val": {
+        "precision": 0.8147,
+        "recall": 0.8244,
+        "macro_f1": 0.8161,
+        "critical_recall": 0.95,
+        "accuracy": 0.8233
+      },
+      "test": {
+        "precision": 0.8396,
+        "recall": 0.8163,
+        "macro_f1": 0.819,
+        "critical_recall": 0.9756,
+        "accuracy": 0.8167
+      }
+    },
+    {
+      "model": "Gradient Boosting",
+      "params": "n_estimators=120, lr=0.1, max_depth=3",
+      "val": {
+        "precision": 0.8391,
+        "recall": 0.8508,
+        "macro_f1": 0.8426,
+        "critical_recall": 0.95,
+        "accuracy": 0.8533
+      },
+      "test": {
+        "precision": 0.8479,
+        "recall": 0.8238,
+        "macro_f1": 0.8312,
+        "critical_recall": 0.9512,
+        "accuracy": 0.8233
+      }
+    }
+  ],
+  "winning_test_confusion_matrix": {
+    "labels": [
+      "critical",
+      "high",
+      "medium",
+      "low"
+    ],
+    "matrix": [
+      [
+        39,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        39,
+        20,
+        0
+      ],
+      [
+        0,
+        5,
+        78,
+        12
+      ],
+      [
+        0,
+        0,
+        12,
+        91
+      ]
+    ]
+  },
+  "feature_importances": [
+    {
+      "feature": "days_until_deadline",
+      "permutation_importance_macro_f1": 0.4997,
+      "permutation_std": 0.0198,
+      "model_native_importance": 0.4677
+    },
+    {
+      "feature": "business_impact",
+      "permutation_importance_macro_f1": 0.2874,
+      "permutation_std": 0.0205,
+      "model_native_importance": 0.2473
+    },
+    {
+      "feature": "dependency_count",
+      "permutation_importance_macro_f1": 0.1727,
+      "permutation_std": 0.0159,
+      "model_native_importance": 0.1656
+    },
+    {
+      "feature": "estimated_hours",
+      "permutation_importance_macro_f1": 0.0117,
+      "permutation_std": 0.0092,
+      "model_native_importance": 0.0388
+    },
+    {
+      "feature": "employee_current_load_pct",
+      "permutation_importance_macro_f1": 0.0067,
+      "permutation_std": 0.0135,
+      "model_native_importance": 0.0565
+    },
+    {
+      "feature": "employee_past_ontime_rate",
+      "permutation_importance_macro_f1": 0.0062,
+      "permutation_std": 0.0059,
+      "model_native_importance": 0.0166
+    },
+    {
+      "feature": "complexity",
+      "permutation_importance_macro_f1": -0.0039,
+      "permutation_std": 0.0057,
+      "model_native_importance": 0.0075
+    }
+  ],
+  "fairness_and_human_review_audit": {
+    "overload_threshold_pct": 85.0,
+    "test_overloaded_count": 80,
+    "overloaded_downgraded_counterfactual": 0,
+    "ontime_rate_downgraded_counterfactual": 6,
+    "low_confidence_count": 29,
+    "human_review_flagged_count": 98
+  },
+  "sample_test_predictions": [
+    {
+      "task_id": "SYNTH-0766",
+      "features": {
+        "days_until_deadline": -6,
+        "business_impact": 4,
+        "dependency_count": 1,
+        "complexity": 1,
+        "estimated_hours": 8.8,
+        "employee_current_load_pct": 43.0,
+        "employee_past_ontime_rate": 0.8
+      },
+      "ground_truth_priority": "critical",
+      "rule_baseline_priority": "high",
+      "rule_baseline_score": 0.5875,
+      "ml_model_priority": "critical",
+      "ml_confidence": 0.9177,
+      "workload_risk_alert": false,
+      "needs_human_review": false
+    },
+    {
+      "task_id": "SYNTH-0917",
+      "features": {
+        "days_until_deadline": -7,
+        "business_impact": 3,
+        "dependency_count": 3,
+        "complexity": 5,
+        "estimated_hours": 32.6,
+        "employee_current_load_pct": 53.7,
+        "employee_past_ontime_rate": 0.77
+      },
+      "ground_truth_priority": "critical",
+      "rule_baseline_priority": "critical",
+      "rule_baseline_score": 0.6855,
+      "ml_model_priority": "critical",
+      "ml_confidence": 0.9934,
+      "workload_risk_alert": false,
+      "needs_human_review": false
+    },
+    {
+      "task_id": "SYNTH-0846",
+      "features": {
+        "days_until_deadline": 39,
+        "business_impact": 3,
+        "dependency_count": 3,
+        "complexity": 2,
+        "estimated_hours": 12.4,
+        "employee_current_load_pct": 90.5,
+        "employee_past_ontime_rate": 1.0
+      },
+      "ground_truth_priority": "low",
+      "rule_baseline_priority": "low",
+      "rule_baseline_score": 0.3229,
+      "ml_model_priority": "low",
+      "ml_confidence": 0.5749,
+      "workload_risk_alert": true,
+      "needs_human_review": true
+    },
+    {
+      "task_id": "SYNTH-0832",
+      "features": {
+        "days_until_deadline": 7,
+        "business_impact": 4,
+        "dependency_count": 0,
+        "complexity": 4,
+        "estimated_hours": 25.8,
+        "employee_current_load_pct": 70.0,
+        "employee_past_ontime_rate": 0.89
+      },
+      "ground_truth_priority": "medium",
+      "rule_baseline_priority": "high",
+      "rule_baseline_score": 0.5035,
+      "ml_model_priority": "medium",
+      "ml_confidence": 0.8997,
+      "workload_risk_alert": false,
+      "needs_human_review": false
+    },
+    {
+      "task_id": "SYNTH-0629",
+      "features": {
+        "days_until_deadline": 15,
+        "business_impact": 4,
+        "dependency_count": 0,
+        "complexity": 1,
+        "estimated_hours": 9.4,
+        "employee_current_load_pct": 74.6,
+        "employee_past_ontime_rate": 1.0
+      },
+      "ground_truth_priority": "low",
+      "rule_baseline_priority": "medium",
+      "rule_baseline_score": 0.3726,
+      "ml_model_priority": "medium",
+      "ml_confidence": 0.7572,
+      "workload_risk_alert": false,
+      "needs_human_review": false
+    }
+  ]
+}
