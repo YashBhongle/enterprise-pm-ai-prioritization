@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: enterprise-pm-ai-service
+    runtime: python
+    rootDir: ai-service
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.9.20"
+      - key: AI_MODE
+        value: gb-synthetic-v1.0
+
+  - type: web
+    name: enterprise-pm-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Set to your Neon PostgreSQL connection string (?sslmode=require)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_SERVICE_URL
+        sync: false # Set to https://enterprise-pm-ai-service.onrender.com
+      - key: CORS_ORIGIN
+        sync: false # Set to your Cloudflare Pages / Vercel frontend URL

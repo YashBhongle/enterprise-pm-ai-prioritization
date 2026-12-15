@@ -1,3 +1,5 @@
+import { logError, logWarn } from "../utils/logger.js";
+
 /**
  * Structured HTTP error used across Express routes and middleware.
  */
@@ -40,10 +42,21 @@ export function notFoundHandler(req, _res, next) {
 }
 
 /**
- * Centralized JSON error formatter handling AppError and PostgreSQL errors.
+ * Centralized JSON error formatter with secret-safe structured logging.
  */
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, req, res, _next) {
+  const requestId = req?.requestId ?? null;
+  const path = req?.originalUrl?.split("?")[0] ?? req?.path ?? "";
+
   if (err instanceof AppError) {
+    logWarn("handled_api_error", {
+      request_id: requestId,
+      method: req?.method,
+      path,
+      status_code: err.statusCode,
+      error_code: err.code,
+      error_message: err.message,
+    });
     return res.status(err.statusCode).json({
       error: {
         code: err.code,
@@ -54,6 +67,13 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   if (err?.type === "entity.parse.failed") {
+    logWarn("malformed_json_body", {
+      request_id: requestId,
+      method: req?.method,
+      path,
+      status_code: 400,
+      error_code: "VALIDATION_ERROR",
+    });
     return res.status(400).json({
       error: {
         code: "VALIDATION_ERROR",
@@ -62,8 +82,14 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  // Map common PostgreSQL constraint/input errors to consistent HTTP statuses
   if (err?.code === "23505") {
+    logWarn("postgres_unique_conflict", {
+      request_id: requestId,
+      method: req?.method,
+      path,
+      status_code: 409,
+      error_code: "CONFLICT",
+    });
     return res.status(409).json({
       error: {
         code: "CONFLICT",
@@ -72,6 +98,14 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
   if (err?.code === "23503" || err?.code === "23514" || err?.code === "22P02") {
+    logWarn("postgres_validation_error", {
+      request_id: requestId,
+      method: req?.method,
+      path,
+      status_code: 400,
+      error_code: "VALIDATION_ERROR",
+      pg_code: err.code,
+    });
     return res.status(400).json({
       error: {
         code: "VALIDATION_ERROR",
@@ -80,7 +114,16 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  console.error("Unhandled server error:", err);
+  logError("unhandled_server_error", {
+    request_id: requestId,
+    method: req?.method,
+    path,
+    status_code: 500,
+    error_code: "INTERNAL_ERROR",
+    error_name: err?.name || "Error",
+    error_message: err?.message || "Unexpected error",
+  });
+
   return res.status(500).json({
     error: {
       code: "INTERNAL_ERROR",

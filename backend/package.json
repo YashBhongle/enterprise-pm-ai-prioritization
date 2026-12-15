@@ -7,7 +7,8 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test:verify": "node scripts/verify_all_20_checks.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

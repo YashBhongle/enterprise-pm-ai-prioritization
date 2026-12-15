@@ -2,6 +2,7 @@ import "dotenv/config";
 import cors from "cors";
 import express from "express";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { requestLogger } from "./middleware/requestLogger.js";
 import aiRoutes from "./routes/ai.js";
 import authRoutes from "./routes/auth.js";
 import projectRoutes from "./routes/projects.js";
@@ -9,6 +10,7 @@ import reportRoutes from "./routes/reports.js";
 import taskRoutes from "./routes/tasks.js";
 import teamRoutes from "./routes/teams.js";
 import userRoutes from "./routes/users.js";
+import { logInfo } from "./utils/logger.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -23,8 +25,10 @@ const configuredOrigins = (
 app.use(
   cors({
     origin: configuredOrigins,
+    exposedHeaders: ["x-request-id"],
   })
 );
+app.use(requestLogger);
 app.use(express.json());
 
 /**
@@ -49,5 +53,8 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 app.listen(port, () => {
-  console.log(`Backend listening on http://localhost:${port}`);
+  logInfo("server_started", {
+    port,
+    url: `http://localhost:${port}`,
+  });
 });

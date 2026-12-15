@@ -4,6 +4,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { asyncHandler, badRequest, notFound } from "../middleware/errorHandler.js";
 import { assertProjectAccess, parsePositiveInt, requireRole } from "../middleware/rbac.js";
 import { computeRuleFallback } from "../utils/aiFallback.js";
+import { logWarn } from "../utils/logger.js";
 import {
   TASK_PRIORITIES,
   optionalString,
@@ -111,20 +112,24 @@ async function buildTaskFeatures(task) {
 /**
  * Call Python AI Service /predict with strict 3-second timeout, falling back cleanly.
  */
-async function requestPredictionWithFallback(features) {
+async function requestPredictionWithFallback(features, requestId = null) {
   try {
     const response = await fetch(`${AI_SERVICE_URL}/predict`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(requestId ? { "x-request-id": requestId } : {}),
+      },
       body: JSON.stringify(features),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
 
     if (!response.ok) {
-      const errText = await response.text().catch(() => "");
-      console.warn(
-        `AI service returned HTTP ${response.status}; activating rule-fallback-v1.0. ${errText}`
-      );
+      logWarn("ai_service_http_error", {
+        request_id: requestId,
+        ai_status: response.status,
+        fallback_model: "rule-fallback-v1.0",
+      });
       return computeRuleFallback(features);
     }
 
@@ -140,9 +145,13 @@ async function requestPredictionWithFallback(features) {
       fallback_used: false,
     };
   } catch (err) {
-    console.warn(
-      `AI service unreachable or timed out after ${AI_TIMEOUT_MS}ms (${err?.name || "Error"}: ${err?.message || err}); activating rule-fallback-v1.0.`
-    );
+    logWarn("ai_service_fallback", {
+      request_id: requestId,
+      timeout_ms: AI_TIMEOUT_MS,
+      error_name: err?.name || "Error",
+      error_message: err?.message || "Unreachable",
+      fallback_model: "rule-fallback-v1.0",
+    });
     return computeRuleFallback(features);
   }
 }
@@ -185,7 +194,7 @@ router.post(
     await assertProjectAccess(req.user, task.project_id);
 
     const features = await buildTaskFeatures(task);
-    const prediction = await requestPredictionWithFallback(features);
+    const prediction = await requestPredictionWithFallback(features, req.requestId);
 
     const explanationPayload = JSON.stringify({
       top_contributing_factors: prediction.top_contributing_factors,
