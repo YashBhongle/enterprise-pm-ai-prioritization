@@ -1,4 +1,5 @@
 import type {
+  AiRecommendation,
   Project,
   ProjectStatus,
   ReportsSummary,
@@ -174,4 +175,35 @@ export const reportsApi = {
       signal,
     });
   },
+};
+
+export const aiApi = {
+  prioritize: (token: string, taskId: number) =>
+    apiRequest<{ recommendation: AiRecommendation }>("/api/ai/prioritize", {
+      method: "POST",
+      body: { task_id: taskId },
+      token,
+    }),
+  feedback: (
+    token: string,
+    recommendationId: number,
+    payload: {
+      action: "accept" | "reject" | "override";
+      final_priority?: TaskPriority;
+      reason?: string;
+    }
+  ) =>
+    apiRequest<{ recommendation: AiRecommendation; task_priority: TaskPriority }>(
+      `/api/ai/recommendations/${recommendationId}/feedback`,
+      {
+        method: "POST",
+        body: payload,
+        token,
+      }
+    ),
+  latestForTask: (token: string, taskId: number) =>
+    apiRequest<{ recommendation: AiRecommendation | null }>(
+      `/api/ai/tasks/${taskId}/latest`,
+      { token }
+    ),
 };

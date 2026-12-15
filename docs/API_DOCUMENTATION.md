@@ -223,3 +223,77 @@ Optional query param `?project=<id>` (`400` if invalid, `404` if missing, `403` 
     "employee_workload": [...]
   }
   ```
+
+---
+
+## 5. AI Task Prioritization & Human Feedback (Stage 5 — Milestone 5)
+
+### `POST /api/ai/prioritize` *(Admin / Manager only — `403` for Employee)*
+Fetches task metadata from PostgreSQL, verifies project scope (`403`/`404`), calls the Python AI service (`POST /predict`) with a **3-second timeout**, persists the output to `ai_recommendations` (and `audit_logs`), and automatically falls back to `rule-fallback-v1.0` if the Python service times out or is unreachable.
+
+- **Request Body:**
+  ```json
+  { "task_id": 3 }
+  ```
+- **PostgreSQL Feature Derivation Rules (No Target Leakage):**
+  - `days_until_deadline`: `due_date - CURRENT_DATE` (defaults to `14` if `due_date` is `NULL`).
+  - `business_impact`: `tasks.business_impact` (`1..5`).
+  - `dependency_count`: `COUNT(*)` from `task_dependencies` where `task_id = tasks.id`.
+  - `complexity`: `tasks.complexity` (`1..5`).
+  - `estimated_hours`: `tasks.estimated_hours`.
+  - `employee_current_load_pct`: `(SUM(estimated_hours of assignee's non-'done' tasks) / 40.0) * 100`, capped at `120.0%` (`50.0%` default if unassigned).
+  - `employee_past_ontime_rate`: neutral `0.85` default (never penalizes assignees).
+- **Response `200`:**
+  ```json
+  {
+    "recommendation": {
+      "id": 1,
+      "task_id": 3,
+      "model_version": "gb-synthetic-v1.0",
+      "priority": "critical",
+      "score": 0.9411,
+      "top_contributing_factors": [
+        "Task is 1 day(s) overdue (high deadline urgency)",
+        "High business impact rating (4/5)",
+        "Assignee workload is 95.0% (>= 85% threshold; capacity risk flagged without deprioritizing)",
+        "Substantial scope (complexity 4/5, 14.0h estimated)"
+      ],
+      "workload_warning": {
+        "active": true,
+        "employee_current_load_pct": 95,
+        "message": "Assignee current workload is 95.0% (>= 85%). Review capacity or rebalance rather than lowering task priority."
+      },
+      "human_review_recommended": true,
+      "data_disclaimer": "Generated using a synthetic-data prototype model; for managerial decision support only",
+      "fallback_used": false,
+      "manager_action": null,
+      "final_priority": null,
+      "feedback_reason": null,
+      "input_features": { ... }
+    }
+  }
+  ```
+  *(When the Python AI service is unreachable or times out after `3000ms`, `model_version` becomes `"rule-fallback-v1.0"` and `fallback_used` becomes `true`.)*
+
+### `POST /api/ai/recommendations/:id/feedback` *(Admin / Manager only — `403` for Employee)*
+Records the manager's decision on a persisted AI recommendation, updating `ai_recommendations`, conditionally updating `tasks.priority`, and writing an `audit_logs` record atomically.
+- **Request Body:**
+  ```json
+  {
+    "action": "accept | reject | override",
+    "final_priority": "critical",
+    "reason": "Optional human judgment note"
+  }
+  ```
+- **Action Mapping:**
+  - `accept` → stores `manager_action = 'accepted'`, sets `final_priority = recommendation.priority`, updates `tasks.priority`.
+  - `override` → requires `final_priority` in `['low','medium','high','critical']`, stores `manager_action = 'overridden'`, updates `tasks.priority = final_priority`.
+  - `reject` → stores `manager_action = 'dismissed'`, keeps `final_priority = NULL`, leaves `tasks.priority` unchanged.
+- **Response `200`:** `{ "recommendation": { ... }, "task_priority": "critical" }`
+
+### `GET /api/ai/tasks/:taskId/latest` *(Admin / Manager only — `403` for Employee)*
+Returns the latest persisted recommendation for `taskId` (`{ "recommendation": { ... } | null }`).
+
+### Python AI Service (`POST /predict` on port `8000`)
+Internal FastAPI inference endpoint backed by `models/priority_model.joblib`, validating all 7 numeric inputs via Pydantic (`422` on missing or out-of-range fields).
+

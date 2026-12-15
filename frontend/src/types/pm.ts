@@ -90,6 +90,29 @@ export interface Team {
   members: TeamMember[];
 }
 
+export interface AiWorkloadWarning {
+  active: boolean;
+  employee_current_load_pct: number;
+  message: string | null;
+}
+
+export interface AiRecommendation {
+  id: number;
+  task_id: number;
+  model_version: string;
+  priority: TaskPriority;
+  score: number;
+  top_contributing_factors: string[];
+  workload_warning: AiWorkloadWarning;
+  human_review_recommended: boolean;
+  data_disclaimer: string;
+  fallback_used: boolean;
+  manager_action: "accepted" | "overridden" | "dismissed" | null;
+  final_priority: TaskPriority | null;
+  feedback_reason: string | null;
+  created_at: string;
+}
+
 export interface ReportsSummary {
   completion_formula: string;
   summary: {

@@ -11,7 +11,7 @@
 | **Milestone 2** | Design Database Structure | Session 3 | Done |
 | **Milestone 3** | Implement User Access Security | Sessions 4, 5, 6 & 7 | Done |
 | **Milestone 4** | Prepare Data for AI | Sessions 8 & 9 | Done |
-| **Milestone 5** | Integrate AI Task Prioritization | Session 10 | To Do |
+| **Milestone 5** | Integrate AI Task Prioritization | Session 10 | Done |
 | **Milestone 6** | Test and Document System | Sessions 11 & 12 | To Do |
 
 ---
@@ -19,12 +19,11 @@
 ## Kanban Board
 
 ### To Do
-- [ ] **Session 10 (Milestone 5 — Integrate AI Task Prioritization):** Expose FastAPI scoring endpoints backed by the trained model + rule baseline fallback, wire Node.js orchestration, and surface AI priority badges/explanations and manager override controls in React.
 - [ ] **Session 11 (Milestone 6 — Test and Document System):** Run automated unit, API, and cross-service integration tests covering auth, persistence, and AI scoring fallback behavior.
 - [ ] **Session 12 (Milestone 6 — Test and Document System):** Finalize system/API documentation, synthetic-data transparency notes, and Milestone 6 demo verification.
 
 ### In Progress
-_No items currently in progress (Sessions 8–9 completed; Session 10 is next)._
+_No items currently in progress (Session 10 completed; Session 11 is next)._
 
 ### Review
 _No items awaiting review._
@@ -39,3 +38,4 @@ _No items awaiting review._
 - [x] **Session 7 (Milestone 3 — Implement User Access Security):** Implement React + TypeScript enterprise UI (Login with demo credentials, Projects & Tasks, Teams & Workload, Timeline & Dependencies, and Reporting Dashboard).
 - [x] **Session 8 (Milestone 4 — Prepare Data for AI):** Generate `2,000` clearly labeled `SYNTHETIC_DATA` task records (`generate_dataset.py` → `synthetic_tasks.csv`) with zero target leakage and document all columns in `/docs/DATASET_DICTIONARY.md`.
 - [x] **Session 9 (Milestone 4 — Prepare Data for AI):** Implement fairness-aware weighted rule baseline (`baseline_rules.py`), run leak-free stratified 70/15/15 comparison across 5 models (`train_evaluate.py`), export `priority_model.joblib` + metadata JSON, and publish `/docs/MODEL_EVALUATION_REPORT.md`.
+- [x] **Session 10 (Milestone 5 — Integrate AI Task Prioritization):** Expose FastAPI `POST /predict` loading `priority_model.joblib`, wire Node.js `POST /api/ai/prioritize` (3s timeout + `rule-fallback-v1.0`) and `POST /api/ai/recommendations/:id/feedback`, build React AI Prioritization Panel with Accept/Reject/Override, verify live/fallback/403 flows, and update docs.

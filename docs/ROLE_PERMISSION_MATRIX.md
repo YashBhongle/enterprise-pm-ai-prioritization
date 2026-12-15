@@ -19,6 +19,9 @@ All authorization checks are enforced server-side in `/backend/src/middleware/au
 | `POST /api/tasks/:id/assign` | Allowed | Scoped projects | **403 Forbidden** | Validates active assignee (`400`/`404`) and logs `task_history` + `audit_logs`. |
 | `GET /api/teams` | All teams | Managed / member teams | Member teams only | Employee sees only teams listed in `team_members` for their `user_id`. |
 | `GET /api/reports/summary` | All projects | Scoped projects | Scoped projects | Without `?project`, scoped cleanly to authorized projects; passing `?project=<unauthorized_id>` returns **403 Forbidden**. |
+| `POST /api/ai/prioritize` | Allowed | Scoped projects | **403 Forbidden** | Manager must have access to the target task's project (`403` otherwise); falls back to `rule-fallback-v1.0` if Python service is down. |
+| `POST /api/ai/recommendations/:id/feedback` | Allowed | Scoped projects | **403 Forbidden** | Records `accept` / `reject` / `override` on `ai_recommendations`, syncs `tasks.priority`, and writes `audit_logs`. |
+| `GET /api/ai/tasks/:taskId/latest` | Allowed | Scoped projects | **403 Forbidden** | Retrieves latest persisted AI recommendation for an authorized task. |
 
 ---
 

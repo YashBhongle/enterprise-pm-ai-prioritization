@@ -1,15 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AiPriorityPanel } from "../components/AiPriorityPanel";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/StatusFeedback";
 import { TaskModal, type ModalMode } from "../components/TaskModal";
 import { useAuth } from "../context/AuthContext";
 import {
   ApiError,
+  aiApi,
   projectsApi,
   tasksApi,
   teamsApi,
   usersApi,
 } from "../lib/api";
-import type { Project, Task, TaskStatus, UserSummary } from "../types/pm";
+import type {
+  AiRecommendation,
+  Project,
+  Task,
+  TaskPriority,
+  TaskStatus,
+  UserSummary,
+} from "../types/pm";
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "To Do",
@@ -30,6 +39,11 @@ export function ProjectsTasksPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [modalMode, setModalMode] = useState<ModalMode>({ type: "closed" });
+  const [aiTargetTask, setAiTargetTask] = useState<Task | null>(null);
+  const [aiRecommendation, setAiRecommendation] =
+    useState<AiRecommendation | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   // Filters
   const [selectedProject, setSelectedProject] = useState("");
@@ -148,6 +162,45 @@ export function ProjectsTasksPage() {
     }
   };
 
+  const handleGetAiPriority = async (task: Task) => {
+    if (!token) return;
+    setAiTargetTask(task);
+    setAiRecommendation(null);
+    setAiError(null);
+    setAiLoading(true);
+    try {
+      const res = await aiApi.prioritize(token, task.id);
+      setAiRecommendation(res.recommendation);
+    } catch (err) {
+      setAiError(
+        err instanceof ApiError
+          ? err.message
+          : "Failed to run AI task prioritization"
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleAiFeedback = async (
+    recommendationId: number,
+    action: "accept" | "reject" | "override",
+    finalPriority?: TaskPriority,
+    reason?: string
+  ) => {
+    if (!token) return;
+    const res = await aiApi.feedback(token, recommendationId, {
+      action,
+      final_priority: finalPriority,
+      reason,
+    });
+    setAiRecommendation(res.recommendation);
+    setAiTargetTask((prev) =>
+      prev ? { ...prev, priority: res.task_priority } : prev
+    );
+    await refreshAll();
+  };
+
   return (
     <div className="page-stack">
       <div className="page-header">
@@ -263,6 +316,22 @@ export function ProjectsTasksPage() {
               })}
             </section>
           )}
+
+          {canManage && aiTargetTask ? (
+            <AiPriorityPanel
+              task={aiTargetTask}
+              recommendation={aiRecommendation}
+              loading={aiLoading}
+              error={aiError}
+              onClose={() => {
+                setAiTargetTask(null);
+                setAiRecommendation(null);
+                setAiError(null);
+              }}
+              onRetry={() => void handleGetAiPriority(aiTargetTask)}
+              onFeedback={handleAiFeedback}
+            />
+          ) : null}
 
           <section className="panel" aria-labelledby="tasks-filter-heading">
             <div className="section-head">
@@ -476,15 +545,24 @@ export function ProjectsTasksPage() {
                                 </button>
                               ) : null}
                               {canManage ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-ghost btn-sm"
-                                  onClick={() =>
-                                    setModalMode({ type: "assign-task", task })
-                                  }
-                                >
-                                  Assign
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-primary btn-sm"
+                                    onClick={() => void handleGetAiPriority(task)}
+                                  >
+                                    Get AI Priority
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-ghost btn-sm"
+                                    onClick={() =>
+                                      setModalMode({ type: "assign-task", task })
+                                    }
+                                  >
+                                    Assign
+                                  </button>
+                                </>
                               ) : null}
                             </div>
                           </td>
