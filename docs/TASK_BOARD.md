@@ -8,7 +8,7 @@
 | Milestone | Title | Sessions | Status |
 | :--- | :--- | :--- | :--- |
 | **Milestone 1** | Set Up Project Framework | Sessions 1 & 2 | Done |
-| **Milestone 2** | Design Database Structure | Session 3 | To Do |
+| **Milestone 2** | Design Database Structure | Session 3 | Done |
 | **Milestone 3** | Implement User Access Security | Sessions 4, 5, 6 & 7 | To Do |
 | **Milestone 4** | Prepare Data for AI | Sessions 8 & 9 | To Do |
 | **Milestone 5** | Integrate AI Task Prioritization | Session 10 | To Do |
@@ -19,7 +19,6 @@
 ## Kanban Board
 
 ### To Do
-- [ ] **Session 3 (Milestone 2 — Design Database Structure):** Design PostgreSQL relational schema (users, projects, tasks, dependencies, priority audit history), configure migrations, and document connection setup.
 - [ ] **Session 4 (Milestone 3 — Implement User Access Security):** Implement password hashing, JWT issuance/verification utilities, and core authentication endpoints in `/backend`.
 - [ ] **Session 5 (Milestone 3 — Implement User Access Security):** Add role-based access control (RBAC) middleware and protected route enforcement across backend APIs.
 - [ ] **Session 6 (Milestone 3 — Implement User Access Security):** Build authenticated project/task membership guards and security validation rules.
@@ -31,7 +30,7 @@
 - [ ] **Session 12 (Milestone 6 — Test and Document System):** Finalize system/API documentation, synthetic-data transparency notes, and Milestone 6 demo verification.
 
 ### In Progress
-_No items currently in progress (Session 2 completed; Session 3 is next)._
+_No items currently in progress (Session 3 completed; Session 4 is next)._
 
 ### Review
 _No items awaiting review._
@@ -39,3 +38,4 @@ _No items awaiting review._
 ### Done
 - [x] **Session 1 (Milestone 1 — Set Up Project Framework):** Problem framing, scope definition, and 4-layer architecture planning.
 - [x] **Session 2 (Milestone 1 — Set Up Project Framework):** Create `/frontend`, `/backend`, `/ai-service`, and `/docs` scaffold; configure `.gitignore`; implement minimal health checks; document setup and responsibilities; initialize Git and verify all 3 services locally.
+- [x] **Session 3 (Milestone 2 — Design Database Structure):** Design 9-table PostgreSQL `schema.sql` with constraints and indexes, create realistic `seed.sql` and `test_queries.sql`, document Mermaid `ER_DIAGRAM.md`, and verify execution on local PostgreSQL 18.4.
