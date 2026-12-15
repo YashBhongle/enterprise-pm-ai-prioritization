@@ -1,6 +1,13 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import authRoutes from "./routes/auth.js";
+import projectRoutes from "./routes/projects.js";
+import reportRoutes from "./routes/reports.js";
+import taskRoutes from "./routes/tasks.js";
+import teamRoutes from "./routes/teams.js";
+import userRoutes from "./routes/users.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -28,6 +35,16 @@ app.get("/api/health", (_req, res) => {
     service: "backend",
   });
 });
+
+app.use("/api/auth", authRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/teams", teamRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/reports", reportRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Backend listening on http://localhost:${port}`);

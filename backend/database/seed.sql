@@ -5,16 +5,20 @@
 BEGIN;
 
 -- 1. Users (1 Admin, 2 Managers, 6 Employees)
+-- Demo passwords (hashed with bcryptjs cost=10 for local/mentor testing):
+--   Admin:    Admin@123
+--   Managers: Manager@123
+--   Employee: Employee@123
 INSERT INTO users (name, email, password_hash, role, active) VALUES
-    ('Aarav Mehta', 'admin@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'admin', TRUE),
-    ('Priya Nair', 'priya.manager@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'manager', TRUE),
-    ('Rohan Kapoor', 'rohan.manager@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'manager', TRUE),
-    ('Ananya Sharma', 'ananya.dev@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE),
-    ('Vikram Patel', 'vikram.dev@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE),
-    ('Meera Iyer', 'meera.dev@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE),
-    ('Kabir Verma', 'kabir.ml@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE),
-    ('Sneha Rao', 'sneha.ml@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE),
-    ('Dev Joshi', 'dev.qa@enterprisepm.local', '$2b$10$SYNTHETIC_SEED_HASH_NOT_FOR_AUTH', 'employee', TRUE);
+    ('Aarav Mehta', 'admin@enterprisepm.local', '$2b$10$P5O2onzl1ruEgNeCkHjpmu7M9bdGNCGn2dVP06gacRUurYq55.Bsm', 'admin', TRUE),
+    ('Priya Nair', 'priya.manager@enterprisepm.local', '$2b$10$PP4AnKmjsq1wZ.GxIabqOOzH9vkxe5lTymlwTjU2edgjKYUIa8bTC', 'manager', TRUE),
+    ('Rohan Kapoor', 'rohan.manager@enterprisepm.local', '$2b$10$PP4AnKmjsq1wZ.GxIabqOOzH9vkxe5lTymlwTjU2edgjKYUIa8bTC', 'manager', TRUE),
+    ('Ananya Sharma', 'ananya.dev@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE),
+    ('Vikram Patel', 'vikram.dev@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE),
+    ('Meera Iyer', 'meera.dev@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE),
+    ('Kabir Verma', 'kabir.ml@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE),
+    ('Sneha Rao', 'sneha.ml@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE),
+    ('Dev Joshi', 'dev.qa@enterprisepm.local', '$2b$10$wqBC286lZIz7OgKOQUIJbuh8b7YOqY3ROJW35dutfXSn4U33TA8KC', 'employee', TRUE);
 
 -- 2. Teams (2 Teams)
 INSERT INTO teams (name, manager_id) VALUES
